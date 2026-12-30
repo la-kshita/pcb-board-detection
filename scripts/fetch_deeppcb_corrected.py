@@ -41,8 +41,16 @@ def find_label_file(labels_dir: Path, stem: str, suffix: str) -> Path:
     raise FileNotFoundError(f"No label file found for stem {stem} (tried with and without '{suffix}' suffix)")
 
 
+def _bare_stem(line: str) -> str:
+    """ImageSets lines may be a bare numeric stem ('00041000') or the full filename
+    ('00041000_test.jpg') — normalize to the bare numeric ID either way."""
+    name = Path(line).stem  # drops a trailing .jpg if present, no-op otherwise
+    return name[: -len("_test")] if name.endswith("_test") else name
+
+
 def arrange_split(raw_dir: Path, out_dir: Path, split_file: str, split_name: str) -> int:
-    stems = (raw_dir / "ImageSets" / split_file).read_text().split()
+    lines = (raw_dir / "ImageSets" / split_file).read_text().split()
+    stems = [_bare_stem(line) for line in lines]
     images_out = out_dir / "images" / split_name
     labels_out = out_dir / "labels" / split_name
     images_out.mkdir(parents=True, exist_ok=True)
@@ -63,13 +71,21 @@ def main(drive_root: str) -> None:
     out_dir = root / "data" / "deeppcb_yolo"
 
     print(f"Downloading {REPO_ID} into {raw_dir} ...")
-    snapshot_download(repo_id=REPO_ID, repo_type="dataset", local_dir=str(raw_dir))
+    # Only pull what's actually used (images/, labels/, split lists, classes.txt) —
+    # skip templates/, annotations/ (VOC XML), and annotations_raw/, which roughly
+    # quadruples the download if left in, since each is a near-full-size duplicate.
+    snapshot_download(
+        repo_id=REPO_ID,
+        repo_type="dataset",
+        local_dir=str(raw_dir),
+        allow_patterns=["images/*", "labels/*", "ImageSets/*", "classes.txt", "data.yaml"],
+    )
 
     classes = (raw_dir / "classes.txt").read_text().split()
     if classes != EXPECTED_CLASSES:
         raise ValueError(f"classes.txt order {classes} does not match expected native order {EXPECTED_CLASSES}")
 
-    test_stems = (raw_dir / "ImageSets" / "test.txt").read_text().split()
+    test_stems = [_bare_stem(line) for line in (raw_dir / "ImageSets" / "test.txt").read_text().split()]
     if CONTAMINATED_STEM in test_stems:
         raise ValueError(f"Contaminated image stem {CONTAMINATED_STEM} is still present in test.txt")
 

@@ -43,7 +43,14 @@ def main(drive_root: str) -> None:
     out_dir = root / "data" / "pkupcb_yolo"
 
     print(f"Downloading {REPO_ID} into {raw_dir} ...")
-    snapshot_download(repo_id=REPO_ID, repo_type="dataset", local_dir=str(raw_dir))
+    # Only pull what's actually used — skip annotations/ (VOC XML) and annotations_raw/
+    # (upstream COCO JSON), which we never read.
+    snapshot_download(
+        repo_id=REPO_ID,
+        repo_type="dataset",
+        local_dir=str(raw_dir),
+        allow_patterns=["images/*", "labels/*", "ImageSets/*", "classes.txt", "data.yaml"],
+    )
 
     classes = (raw_dir / "classes.txt").read_text().split()
     if classes != EXPECTED_CLASSES:
@@ -63,13 +70,15 @@ def main(drive_root: str) -> None:
         shutil.copy2(label_path, labels_out / label_path.name)
 
     for split_file, expected_count in EXPECTED_COUNTS.items():
-        stems = (raw_dir / "ImageSets" / split_file).read_text().split()
-        if len(stems) != expected_count:
-            raise ValueError(f"{split_file}: expected {expected_count} stems, found {len(stems)}")
+        lines = (raw_dir / "ImageSets" / split_file).read_text().split()
+        if len(lines) != expected_count:
+            raise ValueError(f"{split_file}: expected {expected_count} stems, found {len(lines)}")
         shutil.copy2(raw_dir / "ImageSets" / split_file, splits_out / split_file)
 
-        # Ultralytics' split-file format wants one image path per line, not bare
-        # stems — write a companion file alongside the copied stem list.
+        # Lines may be a bare stem ('01_missing_hole_01') or the full filename
+        # ('01_missing_hole_01.jpg') — normalize before building image paths, since
+        # DeepPCB's equivalent split files turned out to use the full-filename form.
+        stems = [Path(line).stem for line in lines]
         paths_file = splits_out / split_file.replace(".txt", "_paths.txt")
         paths_file.write_text("\n".join(f"images/{stem}.jpg" for stem in stems) + "\n")
 
