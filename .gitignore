@@ -1,0 +1,27 @@
+# large/regenerable artifacts (live in Drive instead)
+data/
+checkpoints/
+logs/
+wandb/
+*.pt
+*.pth
+*.zip
+*.tar.gz
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+*.egg-info/
+
+# secrets
+.env
+*.env
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+# Populated during Step 1 of the implementation plan (Colab environment setup).
+# Expected baseline, per docs/pcb_defect_detection_knowledge_base.md §7:
+# ultralytics
+# wandb
+# opencv-python
+# scikit-learn
+# pandas
+# pyyaml
