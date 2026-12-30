@@ -1,0 +1,18 @@
+# YOLO dataset config for PKU-PCB/HRIPCB, sourced via scripts/fetch_pkupcb_corrected.py
+# (KeenForgeAI/PKU-Market-PCB-corrected). This dataset is NEVER trained on — it is held
+# out entirely as the Phase 4 cross-dataset novel-class test (docs/decisions-and-open-questions.md).
+# train/val below use the board-disjoint split (not the upstream split, which leaks all
+# 10 boards into both halves) so this config can still be used for a quick ultralytics
+# val() sanity check if needed; the actual Phase 4 scoring scripts read images/labels directly.
+
+path: /content/drive/MyDrive/PCB_OpenSet/data/pkupcb_yolo
+train: splits/train_board_paths.txt
+val: splits/val_board_paths.txt
+
+names:
+  0: missing_hole
+  1: mouse_bite
+  2: open_circuit
+  3: short
+  4: spur
+  5: spurious_copper
