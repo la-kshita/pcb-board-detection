@@ -77,17 +77,19 @@ flowchart LR
     D2 --> T2[Cross-dataset test]
 ```
 
-The exact ordered build plan (environment setup → baseline → leave-one-class-out → flagging → optional few-shot → cross-dataset test → analysis/writing), including every file, deliverable, and tool per phase, is tracked as an active Claude Code plan rather than duplicated here. **Nothing has been built yet** — this repo currently holds the research/planning output and an empty scaffold for what comes next.
+Dataset sourcing was verified separately — where each dataset actually comes from, real license terms, and a re-export pitfall that was caught before it caused a silent labeling bug — in [`reports/PCB defect dataset options.md`](reports/PCB%20defect%20dataset%20options.md).
+
+The exact ordered build plan (environment setup → baseline → leave-one-class-out → flagging → optional few-shot → cross-dataset test → analysis/writing), including every file, deliverable, and tool per phase, is tracked as an active Claude Code plan rather than duplicated here. **Implementation has just started** — Step 1 (environment setup) is in; everything after it is still an empty scaffold.
 
 ## Repository structure
 
 | Path | Contents |
 |---|---|
 | `docs/` | All planning and background documents — dataset details, decision history, prior designs, reference list (table in Documentation, below) |
-| `research_notes/` | Raw notes from the literature-verification pass behind §3–4 above |
-| `reports/` | The finished research report synthesized from `research_notes/` |
-| `scripts/` | Will hold data-conversion, scoring, and eval code — currently just a placeholder `README.md`, empty until implementation starts |
-| `notebooks/` | Will hold one Colab notebook per phase — currently just a placeholder `README.md` |
+| `research_notes/` | Raw notes from the literature-verification and dataset-sourcing research passes |
+| `reports/` | Finished research reports synthesized from `research_notes/` |
+| `scripts/` | Will hold data-conversion, scoring, and eval code — currently just a placeholder `README.md`, empty until Step 2 |
+| `notebooks/` | One Colab notebook per phase — `00_setup.ipynb` done (mounts Drive, installs requirements, verifies GPU, logs a W&B smoke test); the rest are still a placeholder `README.md` |
 | `configs/` | Will hold YOLO dataset configs and threshold configs — currently just a placeholder `README.md` |
 | `results/` | Will hold small, committed metrics/figures/tables — currently just a placeholder `README.md` |
 | `paper/` | Will hold the final paper draft and figures — currently just a placeholder `README.md` |
