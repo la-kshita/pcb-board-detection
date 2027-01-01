@@ -1,11 +1,17 @@
-# Install GPU PyTorch first (the default Windows package is CPU-only):
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-ultralytics
-opencv-python
-scikit-learn
-pandas
-pyyaml
-huggingface_hub
-matplotlib
-seaborn
-ipykernel
+# Exact versions used for the Phase 0 baseline (Python 3.12.10, Windows 11, RTX 5050 Laptop GPU).
+# Install everything with: pip install -r requirements.txt
+
+# GPU builds of PyTorch (CUDA 12.8) come from PyTorch's own index; PyPI's Windows build is CPU-only.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+
+ultralytics==8.4.268
+opencv-python==5.1.0.95
+scikit-learn==1.10.0
+pandas==3.1.2
+pyyaml==6.0.5
+huggingface_hub==2.9.0
+matplotlib==3.11.2
+seaborn==0.13.2
+ipykernel==7.4.0

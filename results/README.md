@@ -1,1 +1,1 @@
-Small, committed-to-git summaries only (aggregated JSON/CSV metrics, final figures/tables) — raw per-image outputs and checkpoints stay in the gitignored `checkpoints/` folder, not here. Populated starting Phase 0.
+Small, committed-to-git summaries only (aggregated JSON/CSV metrics, final figures/tables) — raw per-image outputs and checkpoints stay in the gitignored `checkpoints/` folder, not here. `phase0_metrics.json` holds the baseline scores; `phase0/` holds its training record (`results.csv`, `args.yaml`, `pip_freeze.txt`).

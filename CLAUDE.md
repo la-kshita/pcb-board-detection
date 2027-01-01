@@ -10,7 +10,7 @@ As of 31 Dec 2026, implementation is underway. The ordered workflow (exact files
 |---|---|
 | 1. Environment setup | Done: local `.venv` with GPU PyTorch; `notebooks/00_setup.ipynb` has been run (RTX 5050 Laptop found) |
 | 2. Data | DeepPCB downloaded to `data/deeppcb_yolo` and verified (1000 train / 499 test). PKU-PCB not downloaded: run `scripts/fetch_pkupcb_corrected.py` (about 960 MB) before Phase 4 |
-| 3. Phase 0 baseline | Done, gate passed (31 Dec 2026): YOLOv8s, 100 epochs, mAP@0.5 = 0.972, mAP@IoU>0.33 = 0.978 (`results/phase0_metrics.json`). `best.pt` was selected on the test set, so this is a sanity check, not a paper result |
+| 3. Phase 0 baseline | Done, gate passed (31 Dec 2026): YOLOv8s, 100 epochs, mAP@0.5 = 0.972, mAP@IoU>0.33 = 0.978 (`results/phase0_metrics.json`). Training record in `results/phase0/`. `best.pt` was selected on the test set, but the best epoch was the last one (`best.pt` and `last.pt` weights are identical), so that didn't change the score. Single seed: a paper number needs at least 3 |
 | 4-8. Phases 1-5 | Not started |
 
 **Next:** carve a validation split out of the 1000 training images, then build Phase 1 (leave-one-class-out). A checked box in `scripts/README.md` or `notebooks/README.md` means the file is written, not that it was run; update those checklists and this table as steps land.
@@ -61,11 +61,11 @@ Phases (full detail in docs/research-plan.md / knowledge base §6, exact files/t
 
 ## Environment
 
-- **Local Windows machine**, RTX 5050 Laptop GPU (8 GB VRAM). Moved off Google Colab on 31 Dec 2026; the plan file and knowledge-base §7 still describe the Colab/Drive setup, so ignore those parts.
-- **Python 3.12 in `.venv/`.** Install PyTorch first from `https://download.pytorch.org/whl/cu128`, then `requirements.txt`. The default Windows PyPI package is CPU-only, and 50-series GPUs need cu128 or newer. Select `.venv` as the notebook kernel.
-- **Storage:** `data/`, `checkpoints/` and `logs/` at the repo root, all gitignored. Only small metrics, tables and figures go in `results/`. Scripts default to the repo root; override with `--root`. `configs/*.yaml` hold absolute paths, so edit them if the repo moves.
+- **Local Windows machine**, RTX 5050 Laptop GPU (8 GB VRAM). Moved off Google Colab on 31 Dec 2026; knowledge-base §7 still describes the Colab/Drive setup, so ignore that part.
+- **Python 3.12 in `.venv/`.** Install with `pip install -r requirements.txt`, which pins exact versions and gets PyTorch from its cu128 index. The default Windows PyPI package is CPU-only, and 50-series GPUs need cu128 or newer. Select `.venv` as the notebook kernel.
+- **Storage:** `data/`, `checkpoints/` and `logs/` at the repo root, all gitignored. Only small metrics, tables and figures go in `results/`. Scripts default to the repo root; override with `--root`. `configs/*.yaml` use paths relative to the repo root, so run training from there.
 - **Windows training settings:** `batch=16`, `workers=4`; use a smaller batch if out of memory, `workers=0` if data loading hangs.
-- **No Weights & Biases** (removed 31 Dec 2026, training is local). Ultralytics writes per-epoch metrics and plots to `checkpoints/<RUN_NAME>/`; final metrics go in `results/`. Ignore W&B steps in the plan file and knowledge base.
+- **No Weights & Biases** (removed 31 Dec 2026, training is local). Ultralytics writes per-epoch metrics and plots to `checkpoints/<RUN_NAME>/`; final metrics go in `results/`. Ignore W&B steps in the knowledge base.
 - Make training resumable per fold/run. The baseline notebook resumes from `last.pt`; follow the same pattern in later phases.
 
 

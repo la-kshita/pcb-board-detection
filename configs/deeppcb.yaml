@@ -2,9 +2,9 @@
 # (KeenForgeAI/DeepPCB-corrected — see that script's docstring and docs/datasets.md
 # for why this source was used instead of the originally-planned Roboflow re-export).
 #
-# path is the local data/ folder on this machine; edit it if the repo moves.
+# path is relative to the repo root, so run training from there (the notebooks do this with %cd).
 
-path: C:/ml-projects/pcb_board_detection/data/deeppcb_yolo
+path: data/deeppcb_yolo
 train: images/train
 val: images/test
 

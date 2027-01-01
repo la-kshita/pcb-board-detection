@@ -91,7 +91,7 @@ The exact ordered build plan (environment setup → baseline → leave-one-class
 | `scripts/` | Dataset fetch/verify (Step 2) and the custom IoU-threshold mAP evaluator (Step 3) are in; scoring/few-shot scripts for later phases are still a placeholder `README.md` |
 | `notebooks/` | One notebook per phase, run locally — `00_setup.ipynb` and `01_baseline.ipynb` (Phase 0) done; the rest are still a placeholder `README.md` |
 | `configs/` | YOLO dataset configs for DeepPCB and PKU-PCB are in; threshold-calibration configs for Phase 2 are still a placeholder `README.md` |
-| `results/` | Will hold small, committed metrics/figures/tables — currently just a placeholder `README.md` |
+| `results/` | Small, committed metrics and training records — Phase 0 baseline is in |
 | `paper/` | Will hold the final paper draft and figures — currently just a placeholder `README.md` |
 
 Large or regenerable artifacts (raw datasets, trained-model checkpoints, experiment logs) are deliberately **not** stored in this repo — they stay on the local machine in the gitignored `data/`, `checkpoints/` and `logs/` folders. To set up, see `notebooks/00_setup.ipynb`.
@@ -135,3 +135,7 @@ Large or regenerable artifacts (raw datasets, trained-model checkpoints, experim
 - [Hisham-Walid/pcb-defect-detection](https://github.com/Hisham-Walid/pcb-defect-detection) — `DATASET.md`/`MODEL_CARD.md` conventions, seeded splits
 
 Full reference list, including repositories not directly used, in [docs/references.md](docs/references.md).
+
+## License
+
+Code in this repository is licensed under [AGPL-3.0](LICENSE), the same license as Ultralytics YOLO, which it builds on. The datasets are not included and keep their own terms: both DeepPCB and PKU-PCB are for research use only.
