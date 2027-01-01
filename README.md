@@ -79,7 +79,7 @@ flowchart LR
 
 Dataset sourcing was verified separately — where each dataset actually comes from, real license terms, and a re-export pitfall that was caught before it caused a silent labeling bug — in [`reports/PCB defect dataset options.md`](reports/PCB%20defect%20dataset%20options.md).
 
-The exact ordered build plan (environment setup → baseline → leave-one-class-out → flagging → optional few-shot → cross-dataset test → analysis/writing), including every file, deliverable, and tool per phase, is tracked as an active Claude Code plan rather than duplicated here. **Implementation has just started** — Step 1 (environment setup) is in; everything after it is still an empty scaffold.
+The exact ordered build plan (environment setup → baseline → leave-one-class-out → flagging → optional few-shot → cross-dataset test → analysis/writing), including every file, deliverable, and tool per phase, is tracked as an active Claude Code plan rather than duplicated here. **Implementation is underway** — Steps 1-3 (environment setup, dataset fetch/verify, closed-set baseline) are in; everything after Phase 0 is still an empty scaffold.
 
 ## Repository structure
 
@@ -88,13 +88,13 @@ The exact ordered build plan (environment setup → baseline → leave-one-class
 | `docs/` | All planning and background documents — dataset details, decision history, prior designs, reference list (table in Documentation, below) |
 | `research_notes/` | Raw notes from the literature-verification and dataset-sourcing research passes |
 | `reports/` | Finished research reports synthesized from `research_notes/` |
-| `scripts/` | Will hold data-conversion, scoring, and eval code — currently just a placeholder `README.md`, empty until Step 2 |
-| `notebooks/` | One Colab notebook per phase — `00_setup.ipynb` done (mounts Drive, installs requirements, verifies GPU, logs a W&B smoke test); the rest are still a placeholder `README.md` |
-| `configs/` | Will hold YOLO dataset configs and threshold configs — currently just a placeholder `README.md` |
+| `scripts/` | Dataset fetch/verify (Step 2) and the custom IoU-threshold mAP evaluator (Step 3) are in; scoring/few-shot scripts for later phases are still a placeholder `README.md` |
+| `notebooks/` | One notebook per phase, run locally — `00_setup.ipynb` and `01_baseline.ipynb` (Phase 0) done; the rest are still a placeholder `README.md` |
+| `configs/` | YOLO dataset configs for DeepPCB and PKU-PCB are in; threshold-calibration configs for Phase 2 are still a placeholder `README.md` |
 | `results/` | Will hold small, committed metrics/figures/tables — currently just a placeholder `README.md` |
 | `paper/` | Will hold the final paper draft and figures — currently just a placeholder `README.md` |
 
-Large or regenerable artifacts (raw datasets, trained-model checkpoints, experiment logs) are deliberately **not** stored in this repo — they live in Google Drive instead, under matching folder names, so paths stay predictable across Colab sessions. `.gitignore` enforces this split.
+Large or regenerable artifacts (raw datasets, trained-model checkpoints, experiment logs) are deliberately **not** stored in this repo — they stay on the local machine in the gitignored `data/`, `checkpoints/` and `logs/` folders. To set up, see `notebooks/00_setup.ipynb`.
 
 ## Documentation
 

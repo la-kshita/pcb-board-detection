@@ -1,6 +1,6 @@
 """Download DeepPCB from the corrected Hugging Face mirror and arrange it into YOLO layout.
 
-Run inside Colab after notebooks/00_setup.ipynb (Drive mounted, requirements installed):
+Run from the .venv environment (see notebooks/00_setup.ipynb). Writes to data/ in this repo:
 
     python scripts/fetch_deeppcb_corrected.py
 
@@ -28,7 +28,7 @@ from pathlib import Path
 from huggingface_hub import snapshot_download
 
 REPO_ID = "KeenForgeAI/DeepPCB-corrected"
-DEFAULT_DRIVE_ROOT = "/content/drive/MyDrive/PCB_OpenSet"
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]  # repo root
 EXPECTED_CLASSES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"]
 CONTAMINATED_STEM = "44000020"
 
@@ -65,8 +65,8 @@ def arrange_split(raw_dir: Path, out_dir: Path, split_file: str, split_name: str
     return len(stems)
 
 
-def main(drive_root: str) -> None:
-    root = Path(drive_root)
+def main(root_dir: str) -> None:
+    root = Path(root_dir)
     raw_dir = root / "data" / "deeppcb_raw"
     out_dir = root / "data" / "deeppcb_yolo"
 
@@ -98,6 +98,6 @@ def main(drive_root: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--drive-root", default=DEFAULT_DRIVE_ROOT)
+    parser.add_argument("--root", default=DEFAULT_ROOT, help="folder that contains data/")
     args = parser.parse_args()
-    main(args.drive_root)
+    main(args.root)

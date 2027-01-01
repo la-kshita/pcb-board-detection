@@ -17,6 +17,7 @@ from pathlib import Path
 
 import cv2
 
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]  # repo root
 EXPECTED_CLASSES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"]
 EXPECTED_COUNTS = {"train": 1000, "test": 499}
 N_SAMPLE_OVERLAYS = 5
@@ -64,11 +65,11 @@ def draw_overlays(out_dir: Path, results_dir: Path, n: int) -> None:
         print(f"Wrote {out_path}")
 
 
-def main(drive_root: str) -> None:
-    root = Path(drive_root)
+def main(root_dir: str) -> None:
+    root = Path(root_dir)
     raw_dir = root / "data" / "deeppcb_raw"
     out_dir = root / "data" / "deeppcb_yolo"
-    results_dir = root / "results" / "phase0_data_sanity"
+    results_dir = root / "data" / "deeppcb_sanity"  # gitignored: dataset images are research-only
 
     classes = (raw_dir / "classes.txt").read_text().split()
     if classes != EXPECTED_CLASSES:
@@ -82,6 +83,6 @@ def main(drive_root: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--drive-root", default="/content/drive/MyDrive/PCB_OpenSet")
+    parser.add_argument("--root", default=DEFAULT_ROOT, help="folder that contains data/")
     args = parser.parse_args()
-    main(args.drive_root)
+    main(args.root)

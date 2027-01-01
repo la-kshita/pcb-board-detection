@@ -2,10 +2,9 @@
 # (KeenForgeAI/DeepPCB-corrected — see that script's docstring and docs/datasets.md
 # for why this source was used instead of the originally-planned Roboflow re-export).
 #
-# path is relative to the Colab session's Drive mount; override by editing this file
-# or passing data=... directly if running from a different root.
+# path is the local data/ folder on this machine; edit it if the repo moves.
 
-path: /content/drive/MyDrive/PCB_OpenSet/data/deeppcb_yolo
+path: C:/ml-projects/pcb_board_detection/data/deeppcb_yolo
 train: images/train
 val: images/test
 

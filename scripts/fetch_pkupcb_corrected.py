@@ -1,6 +1,6 @@
 """Download PKU-PCB/HRIPCB from the corrected Hugging Face mirror, keeping the board-disjoint split.
 
-Run inside Colab after notebooks/00_setup.ipynb (Drive mounted, requirements installed):
+Run from the .venv environment (see notebooks/00_setup.ipynb). Writes to data/ in this repo:
 
     python scripts/fetch_pkupcb_corrected.py
 
@@ -32,13 +32,13 @@ from pathlib import Path
 from huggingface_hub import snapshot_download
 
 REPO_ID = "KeenForgeAI/PKU-Market-PCB-corrected"
-DEFAULT_DRIVE_ROOT = "/content/drive/MyDrive/PCB_OpenSet"
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]  # repo root
 EXPECTED_CLASSES = ["missing_hole", "mouse_bite", "open_circuit", "short", "spur", "spurious_copper"]
 EXPECTED_COUNTS = {"train_board.txt": 541, "val_board.txt": 152}
 
 
-def main(drive_root: str) -> None:
-    root = Path(drive_root)
+def main(root_dir: str) -> None:
+    root = Path(root_dir)
     raw_dir = root / "data" / "pkupcb_raw"
     out_dir = root / "data" / "pkupcb_yolo"
 
@@ -89,6 +89,6 @@ def main(drive_root: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--drive-root", default=DEFAULT_DRIVE_ROOT)
+    parser.add_argument("--root", default=DEFAULT_ROOT, help="folder that contains data/")
     args = parser.parse_args()
-    main(args.drive_root)
+    main(args.root)

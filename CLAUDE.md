@@ -4,15 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Planning is done; implementation hasn't started. The repo is organized as:
+As of 31 Dec 2026, implementation is underway. The ordered workflow (exact files, deliverables, tech stack per step) is in the Claude Code plan file at `C:\Users\laksh\.claude\plans\cryptic-fluttering-pie.md`. Read it before implementation work; it supersedes the phase summaries below if they disagree. Plan "Steps" are offset from research "Phases": Step 3 = Phase 0, Step 4 = Phase 1, and so on.
 
-- `docs/` — all background/planning documents (see table below)
-- `research_notes/`, `reports/` — a deep-research pass verifying the project's literature claims and novelty
-- `scripts/`, `notebooks/`, `configs/`, `results/`, `paper/` — scaffolded per the approved implementation plan, currently **empty**; do not assume any file exists in them until you check
+| Step | Status |
+|---|---|
+| 1. Environment setup | Done: local `.venv` with GPU PyTorch; `notebooks/00_setup.ipynb` has been run (RTX 5050 Laptop found) |
+| 2. Data | DeepPCB downloaded to `data/deeppcb_yolo` and verified (1000 train / 499 test). PKU-PCB not downloaded: run `scripts/fetch_pkupcb_corrected.py` (about 960 MB) before Phase 4 |
+| 3. Phase 0 baseline | Done, gate passed (31 Dec 2026): YOLOv8s, 100 epochs, mAP@0.5 = 0.972, mAP@IoU>0.33 = 0.978 (`results/phase0_metrics.json`). `best.pt` was selected on the test set, so this is a sanity check, not a paper result |
+| 4-8. Phases 1-5 | Not started |
 
-There is no build, lint, or test tooling yet because no code exists. The detailed, ordered implementation workflow (exact files/deliverables/tech stack per phase) lives in the Claude Code plan file at `C:\Users\laksh\.claude\plans\cryptic-fluttering-pie.md` — read that before starting implementation work; it supersedes the phase summaries below if they ever disagree.
+**Next:** carve a validation split out of the 1000 training images, then build Phase 1 (leave-one-class-out). A checked box in `scripts/README.md` or `notebooks/README.md` means the file is written, not that it was run; update those checklists and this table as steps land.
 
-Not a git repository yet (GitHub repo creation is pending, to be done manually by the project owner).
+Folders: `docs/` (planning, see table below) · `reports/` and `research_notes/` (two research passes: novelty/literature claims, and dataset sourcing/licenses) · `scripts/`, `notebooks/`, `configs/` (code) · `results/`, `paper/` (still only placeholder READMEs).
+
+There is no build, lint, or test tooling. The code runs locally on the Windows machine, in `.venv`.
 
 ## Start here
 
@@ -39,8 +44,13 @@ Phases (full detail in docs/research-plan.md / knowledge base §6, exact files/t
 
 - **"6 defect classes" is ambiguous** — it means different lists in different documents. DeepPCB's 6th class is **pin hole**; PKU-PCB's is **missing hole** — these are different defects, not a naming variant. A merged taxonomy has 7 classes, not 6. See docs/datasets.md's conflicts table and knowledge-base §8 for a flowchart that got this wrong.
 - **Datasets must stay separate for training.** PKU-PCB is held out entirely so its "missing hole" class can serve as the cross-dataset novel class in Phase 4 — do not merge the two datasets for training, despite one earlier (superseded) design doing so.
-- **Splits differ by dataset:** DeepPCB uses its standard 1000/500 split (for comparability with cited literature); PKU-PCB uses a board-level split (it has only 10 template boards, so a random split leaks boards between train/test).
+- **Splits differ by dataset:** DeepPCB uses its standard 1000/500 split (for comparability with cited literature), which is **1000/499** in the corrected mirror used here because one contaminated test image was removed; PKU-PCB uses a board-level split (it has only 10 template boards, so a random split leaks boards between train/test) — use `train_board.txt`/`val_board.txt`, never the upstream `train.txt`/`val.txt`.
+- **Dataset sources are fixed:** `KeenForgeAI/DeepPCB-corrected` and `KeenForgeAI/PKU-Market-PCB-corrected` on Hugging Face. Do not use a Roboflow re-export: Roboflow alphabetizes class indices on YOLO export, silently scrambling DeepPCB's native order. Both datasets are research-only. See `reports/PCB defect dataset options.md`.
+- **Class ids don't line up across the two datasets.** DeepPCB: 0 open, 1 short, 2 mousebite, 3 spur, 4 copper, 5 pin-hole. PKU-PCB: 0 missing_hole, 1 mouse_bite, 2 open_circuit, 3 short, 4 spur, 5 spurious_copper. Map by name in Phase 4, never by index.
+- **Split-list lines may be bare stems or full filenames** (DeepPCB's are `<stem>_test.jpg`). The fetch scripts normalize them; do the same in any new code that reads `ImageSets/`.
 - **DeepPCB's published 98.6% mAP uses IoU > 0.33**, not the standard mAP@0.5 — not directly comparable without noting this. Verified in `reports/PCB open set defect detection gap.md`.
+- **`scripts/custom_map_eval.py` uses its own AP, not scikit-learn's.** `average_precision_score` only sees detections, so never-detected defects don't lower it and AP is inflated. The script divides recall by all ground-truth boxes instead (fixed 31 Dec 2026); don't switch it back.
+- **There is no separate DeepPCB validation split.** `configs/deeppcb.yaml` sets `val: images/test`, so Ultralytics picks `best.pt` on the test set. Phase 2 threshold calibration needs known-class validation data, so carve it out of the 1000 training images.
 - **Leave-one-class-out mechanics:** deleting a held-out class's boxes while keeping the image trains the detector to treat that defect as background, and a score computed over detected boxes can't flag a defect that was never boxed. Report recall of held-out defects, not just novelty-score AUROC/AUPR.
 - **Domain shift vs. novelty confound in Phase 4:** every PKU-PCB image looks visually unlike DeepPCB regardless of class, so score PKU-PCB's *known* classes too, as a control, or domain shift alone could be mistaken for the novelty signal.
 - **Near-OOD is the real weak point.** A new defect that's visually similar to an existing known class tends to get detected but silently misclassified into that known class, rather than flagged — report per-class AUROC/AUPR, not just one aggregated number. Found in `reports/PCB open set defect detection gap.md`.
@@ -49,6 +59,17 @@ Phases (full detail in docs/research-plan.md / knowledge base §6, exact files/t
 - Calibrate any novelty threshold on known-class validation data only — never on the held-out class.
 - YOLOv8 (not v11+) is a deliberate, justified choice (comparability with cited literature, tooling maturity for feature-hook-based novelty scoring) — don't "helpfully" upgrade it without reading knowledge-base §4.5.
 
-## Planned environment (not yet set up)
+## Environment
 
-Google Colab + Google Drive for persistent storage (local Colab VM disk is wiped on disconnect — copy data to `/content/` for training I/O, but persist checkpoints/logs/results to Drive). Weights & Biases for experiment tracking across sessions. Design training scripts to be resumable per fold/run given Colab's session limits. See knowledge-base §7 for the full rationale, and the Claude Code plan file for the exact `.gitignore` and folder-by-folder tech stack.
+- **Local Windows machine**, RTX 5050 Laptop GPU (8 GB VRAM). Moved off Google Colab on 31 Dec 2026; the plan file and knowledge-base §7 still describe the Colab/Drive setup, so ignore those parts.
+- **Python 3.12 in `.venv/`.** Install PyTorch first from `https://download.pytorch.org/whl/cu128`, then `requirements.txt`. The default Windows PyPI package is CPU-only, and 50-series GPUs need cu128 or newer. Select `.venv` as the notebook kernel.
+- **Storage:** `data/`, `checkpoints/` and `logs/` at the repo root, all gitignored. Only small metrics, tables and figures go in `results/`. Scripts default to the repo root; override with `--root`. `configs/*.yaml` hold absolute paths, so edit them if the repo moves.
+- **Windows training settings:** `batch=16`, `workers=4`; use a smaller batch if out of memory, `workers=0` if data loading hangs.
+- **No Weights & Biases** (removed 31 Dec 2026, training is local). Ultralytics writes per-epoch metrics and plots to `checkpoints/<RUN_NAME>/`; final metrics go in `results/`. Ignore W&B steps in the plan file and knowledge base.
+- Make training resumable per fold/run. The baseline notebook resumes from `last.pt`; follow the same pattern in later phases.
+
+
+## Working conventions
+
+- Ask the project owner before every `git commit`, and get the exact message approved first.
+- Notebooks explain each code cell in a markdown cell before it, clearly enough for the owner to retype the code with understanding. Keep that style in new notebooks.

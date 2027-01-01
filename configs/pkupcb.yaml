@@ -5,7 +5,7 @@
 # 10 boards into both halves) so this config can still be used for a quick ultralytics
 # val() sanity check if needed; the actual Phase 4 scoring scripts read images/labels directly.
 
-path: /content/drive/MyDrive/PCB_OpenSet/data/pkupcb_yolo
+path: C:/ml-projects/pcb_board_detection/data/pkupcb_yolo
 train: splits/train_board_paths.txt
 val: splits/val_board_paths.txt
 

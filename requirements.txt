@@ -1,5 +1,6 @@
+# Install GPU PyTorch first (the default Windows package is CPU-only):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 ultralytics
-wandb
 opencv-python
 scikit-learn
 pandas
@@ -7,3 +8,4 @@ pyyaml
 huggingface_hub
 matplotlib
 seaborn
+ipykernel
